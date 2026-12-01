@@ -12,6 +12,10 @@ Organisations need a single, trustworthy view of legal entities across fragmente
 
 Entity resolution (match, merge, survive) plus open identifier data such as the Legal Entity Identifier (LEI) is a practical way to build auditable golden records: every match decision carries evidence, every attribute has a survivorship rule, and lineage shows which source won.
 
+## How the data works
+
+Companies House publishes a monthly full snapshot of UK company basics (no official deltas). GLEIF publishes an LEI Golden Copy three times daily, with full files and change-only deltas. Many UK LEI records carry the Companies House number in the registration-authority fields, which is the first, deterministic match path; name and address matching covers the rest. Day 1 only downloads the CH one-file zip and the GLEIF Level 1 full CSV. Planned next: full loads to bronze, GLEIF deltas into silver via `APPLY CHANGES` / SCD2, and monthly CH snapshot diffs. Plain-language detail, field lists, and a short glossary: [docs/data-sources.md](docs/data-sources.md).
+
 ## Target architecture
 
 Planned stack: Unity Catalog, Auto Loader, Lakeflow declarative pipelines with expectations, Delta `MERGE` / `APPLY CHANGES` with SCD2, PySpark matching with blocking (Splink optional), survivorship, dbt-databricks for gold, Databricks Jobs, Asset Bundles, and GitHub Actions CI.
@@ -43,15 +47,15 @@ flowchart LR
 
 | Source | What we use | Official access | Licence / reuse notes |
 | --- | --- | --- | --- |
-| Companies House | Free *Basic Company Data* monthly snapshot (CSV in zip; `BasicCompanyDataAsOneFile-YYYY-MM-DD.zip`) | [Bulk download page](https://download.companieshouse.gov.uk/en_output.html), [data products guidance](https://www.gov.uk/guidance/companies-house-data-products) | Information on the public register is made available under statutory inspection duties. Companies House [states it imposes no rules or requirements](https://www.gov.uk/guidance/companies-house-data-products) on how that public-register information is used. Material *produced by* Companies House (guidance, website copy, etc.) is generally Crown copyright under [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), which is distinct from the register extract itself. Reusers remain responsible for data protection and any third-party rights. See also [public task, copyright and Crown copyright](https://www.gov.uk/government/publications/companies-house-accreditation-to-information-fair-traders-scheme/public-task-copyright-and-crown-copyright). |
-| GLEIF | LEI golden copy Level 1 (lei2) full CSV zip, three publishes per day | [Golden Copy download](https://www.gleif.org/en/lei-data/gleif-golden-copy/download-the-golden-copy), API `https://goldencopy.gleif.org/api/v2/golden-copies/publishes/lei2/latest.csv` (follows redirects to storage), metadata `.../publishes/latest` | LEI data from the GLEIF Access Service is provided under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) per the [LEI Data Terms of Use](https://www.gleif.org/en/meta/lei-data-terms-of-use). |
-| Companies House PSC (optional, later) | Persons with significant control snapshot | [PSC data product page](https://download.companieshouse.gov.uk/en_pscdata.html) | Same public-register reuse position as other Companies House register extracts; confirm on the product pages before use. |
+| Companies House | Free *Basic Company Data* monthly snapshot (`BasicCompanyDataAsOneFile-*.zip`) | [Bulk download](https://download.companieshouse.gov.uk/en_output.html), [data products](https://www.gov.uk/guidance/companies-house-data-products) | Public-register data: Companies House [imposes no reuse rules](https://www.gov.uk/guidance/companies-house-data-products); longer nuance in [docs/data-sources.md](docs/data-sources.md). |
+| GLEIF | LEI Golden Copy Level 1 (`lei2`) full CSV zip | [Golden Copy download](https://www.gleif.org/en/lei-data/gleif-golden-copy/download-the-golden-copy), [publishes API](https://goldencopy.gleif.org/api/v2/golden-copies/publishes/lei2/latest.csv) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) per [LEI Data Terms of Use](https://www.gleif.org/en/meta/lei-data-terms-of-use). |
+| Companies House PSC (optional, later) | PSC snapshot | [PSC data product](https://download.companieshouse.gov.uk/en_pscdata.html) | Same public-register reuse position as other CH register extracts. |
 
-No fabricated match rates or quality scores are claimed in this repository.
+No fabricated match rates or quality scores are claimed in this repository. Field-level matching notes live in [docs/data-sources.md](docs/data-sources.md).
 
 ## Roadmap
 
-- [x] **Day 1 setup (this PR)** - gitignore, licence, README, Asset Bundle skeleton, UC setup SQL, download script, placeholder folders
+- [x] **Day 1 setup** - gitignore, licence, README, data-sources doc, Asset Bundle skeleton, UC setup SQL, download script, placeholder folders
 - [ ] **Bronze ingestion** - Auto Loader / Lakeflow from the UC volume into bronze tables
 - [ ] **Silver + expectations + SCD2** - standardise entities, data quality expectations, `APPLY CHANGES` / SCD2 history
 - [ ] **Matching + survivorship + review queue** - blocking, match scores, survivor attributes, human review path
@@ -62,6 +66,7 @@ No fabricated match rates or quality scores are claimed in this repository.
 
 ```text
 databricks.yml                 # Asset Bundle skeleton (dev default, prod placeholder)
+docs/data-sources.md           # Plain-language CH + GLEIF data notes
 sql/setup/00_unity_catalog.sql # Catalog / schemas / volume
 scripts/download_data.py       # CH + GLEIF download helper
 src/pipelines/                 # later: Lakeflow / ingestion
