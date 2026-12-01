@@ -311,7 +311,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     print(
         "\nNext: upload files to the Unity Catalog volume, for example:\n"
         "  databricks fs cp --recursive data/raw/ "
-        "/Volumes/<catalog>/bronze/raw_landing/\n"
+        "dbfs:/Volumes/<catalog>/bronze/raw_landing/\n"
         "Or use the workspace UI to upload into the volume path shown in "
         "sql/setup/00_unity_catalog.sql."
     )

@@ -51,7 +51,7 @@ flowchart LR
 | GLEIF | LEI Golden Copy Level 1 (`lei2`) full CSV zip | [Golden Copy download](https://www.gleif.org/en/lei-data/gleif-golden-copy/download-the-golden-copy), [publishes API](https://goldencopy.gleif.org/api/v2/golden-copies/publishes/lei2/latest.csv) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) per [LEI Data Terms of Use](https://www.gleif.org/en/meta/lei-data-terms-of-use). |
 | Companies House PSC (optional, later) | PSC snapshot | [PSC data product](https://download.companieshouse.gov.uk/en_pscdata.html) | Same public-register reuse position as other CH register extracts. |
 
-No fabricated match rates or quality scores are claimed in this repository. Field-level matching notes live in [docs/data-sources.md](docs/data-sources.md).
+Field-level matching notes live in [docs/data-sources.md](docs/data-sources.md).
 
 ## Roadmap
 
@@ -139,9 +139,9 @@ The script resolves the latest Companies House `BasicCompanyDataAsOneFile-*.zip`
 CLI example (adjust the catalog name if it changed):
 
 ```bash
-databricks fs cp --recursive data/raw/ /Volumes/uk_entity_mdm/bronze/raw_landing/
+databricks fs cp --recursive data/raw/ dbfs:/Volumes/uk_entity_mdm/bronze/raw_landing/
 # optional samples:
-databricks fs cp --recursive data/sample/ /Volumes/uk_entity_mdm/bronze/raw_landing/sample/
+databricks fs cp --recursive data/sample/ dbfs:/Volumes/uk_entity_mdm/bronze/raw_landing/sample/
 ```
 
 Files can also be uploaded through the workspace UI into the volume.
