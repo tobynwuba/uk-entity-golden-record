@@ -45,7 +45,7 @@ GLEIF_PUBLISHES_URL = (
     "https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest"
 )
 
-USER_AGENT = "uk-entity-golden-record/0.1 (portfolio; stdlib urllib)"
+USER_AGENT = "uk-entity-golden-record/0.1 (stdlib urllib)"
 
 
 def _request(url: str, timeout: int = 120) -> bytes:

@@ -1,1 +1,1 @@
-Placeholder for Lakeflow / Auto Loader bronze and silver pipeline code (later PRs).
+Reserved for Lakeflow / Auto Loader bronze and silver pipeline code.

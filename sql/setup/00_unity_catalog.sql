@@ -4,11 +4,11 @@
 --
 -- Free Edition note:
 --   Creating a new catalog may not be permitted. If CREATE CATALOG fails,
---   set catalog_name below to your existing workspace catalog and re-run
+--   change uk_entity_mdm below to the existing workspace catalog and re-run
 --   only the schema and volume statements. Keep the same name in
 --   databricks.yml (variables.catalog_name).
 
--- >>> Change this if you cannot create a new catalog on Free Edition.
+-- >>> Change this if CREATE CATALOG is not allowed on Free Edition.
 CREATE CATALOG IF NOT EXISTS uk_entity_mdm
 COMMENT 'UK entity resolution / golden record project catalog';
 
@@ -27,5 +27,5 @@ COMMENT 'Gold layer: survivor golden records, match evidence, and dbt-facing mod
 CREATE VOLUME IF NOT EXISTS bronze.raw_landing
 COMMENT 'Raw landing zone for Companies House Basic Company Data and GLEIF LEI golden copy files';
 
--- Helpful path reminder (Unity Catalog Volume):
+-- Volume path:
 -- /Volumes/uk_entity_mdm/bronze/raw_landing/

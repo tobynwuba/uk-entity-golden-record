@@ -1,1 +1,1 @@
-Placeholder for dbt-databricks gold models (later PRs).
+Reserved for dbt-databricks gold models.

@@ -1,10 +1,10 @@
 # UK Entity Golden Record
 
-Portfolio project by **Toby Nwuba** (data / MDM engineer).
+Portfolio project for entity resolution / MDM on **Databricks Free Edition** (serverless-only).
 
-Day 1 scaffold for an entity resolution pipeline on **Databricks Free Edition** (serverless-only). The goal is to match UK Companies House *Basic Company Data* to the GLEIF LEI golden copy (Level 1 now; Level 2 parent relationships later), and produce one golden record per entity with match evidence, data quality expectations, and lineage.
+Goal: match UK Companies House *Basic Company Data* to the GLEIF LEI golden copy (Level 1 now; Level 2 parent relationships later), and produce one golden record per entity with match evidence, data quality expectations, and lineage.
 
-This pull request is setup only: no pipelines, matching logic, dbt models, or CI yet.
+Day 1 is setup only: no pipelines, matching logic, dbt models, or CI yet.
 
 ## Problem statement
 
@@ -43,7 +43,7 @@ flowchart LR
 
 | Source | What we use | Official access | Licence / reuse notes |
 | --- | --- | --- | --- |
-| Companies House | Free *Basic Company Data* monthly snapshot (CSV in zip; `BasicCompanyDataAsOneFile-YYYY-MM-DD.zip`) | [Bulk download page](https://download.companieshouse.gov.uk/en_output.html), [data products guidance](https://www.gov.uk/guidance/companies-house-data-products) | Information on the public register is made available under statutory inspection duties. Companies House [states it imposes no rules or requirements](https://www.gov.uk/guidance/companies-house-data-products) on how that public-register information is used. Material *produced by* Companies House (guidance, website copy, etc.) is generally Crown copyright under [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), which is distinct from the register extract itself. You remain responsible for data protection and any third-party rights. See also [public task, copyright and Crown copyright](https://www.gov.uk/government/publications/companies-house-accreditation-to-information-fair-traders-scheme/public-task-copyright-and-crown-copyright). |
+| Companies House | Free *Basic Company Data* monthly snapshot (CSV in zip; `BasicCompanyDataAsOneFile-YYYY-MM-DD.zip`) | [Bulk download page](https://download.companieshouse.gov.uk/en_output.html), [data products guidance](https://www.gov.uk/guidance/companies-house-data-products) | Information on the public register is made available under statutory inspection duties. Companies House [states it imposes no rules or requirements](https://www.gov.uk/guidance/companies-house-data-products) on how that public-register information is used. Material *produced by* Companies House (guidance, website copy, etc.) is generally Crown copyright under [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), which is distinct from the register extract itself. Reusers remain responsible for data protection and any third-party rights. See also [public task, copyright and Crown copyright](https://www.gov.uk/government/publications/companies-house-accreditation-to-information-fair-traders-scheme/public-task-copyright-and-crown-copyright). |
 | GLEIF | LEI golden copy Level 1 (lei2) full CSV zip, three publishes per day | [Golden Copy download](https://www.gleif.org/en/lei-data/gleif-golden-copy/download-the-golden-copy), API `https://goldencopy.gleif.org/api/v2/golden-copies/publishes/lei2/latest.csv` (follows redirects to storage), metadata `.../publishes/latest` | LEI data from the GLEIF Access Service is provided under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) per the [LEI Data Terms of Use](https://www.gleif.org/en/meta/lei-data-terms-of-use). |
 | Companies House PSC (optional, later) | Persons with significant control snapshot | [PSC data product page](https://download.companieshouse.gov.uk/en_pscdata.html) | Same public-register reuse position as other Companies House register extracts; confirm on the product pages before use. |
 
@@ -73,7 +73,7 @@ data/                          # local downloads (gitignored)
 
 ## Getting started
 
-Prerequisites: a Databricks workspace you can use (Free Edition is fine), Python 3.10+, and permission to run SQL and use Unity Catalog volumes.
+Prerequisites: a Databricks workspace (Free Edition is fine), Python 3.10+, and permission to run SQL and use Unity Catalog volumes.
 
 ### 1. Install the Databricks CLI
 
@@ -90,7 +90,7 @@ Or via package managers documented at [Databricks CLI installation](https://docs
 databricks auth login
 ```
 
-Follow the browser / profile prompts for your workspace.
+Follow the browser / profile prompts for the workspace.
 
 ### 3. Validate the Asset Bundle
 
@@ -100,15 +100,15 @@ From the repo root:
 databricks bundle validate
 ```
 
-This Day 1 bundle defines name, variables, and `dev` / `prod` targets only. It does not deploy pipelines or jobs yet.
+The Day 1 bundle defines name, variables, and `dev` / `prod` targets only. It does not deploy pipelines or jobs yet.
 
 ### 4. Run Unity Catalog setup SQL
 
 1. Open `sql/setup/00_unity_catalog.sql`.
-2. If `CREATE CATALOG` is not allowed on Free Edition, change `uk_entity_mdm` to your existing workspace catalog (same change in `databricks.yml` → `variables.catalog_name`).
-3. Run the script in a SQL editor / warehouse attached to your workspace.
+2. If `CREATE CATALOG` is not allowed on Free Edition, change `uk_entity_mdm` to the existing workspace catalog (same change in `databricks.yml` → `variables.catalog_name`).
+3. Run the script in a SQL editor / warehouse attached to the workspace.
 
-You should end up with `bronze`, `silver`, and `gold` schemas and a managed volume `bronze.raw_landing` (path shaped like `/Volumes/<catalog>/bronze/raw_landing/`).
+Expected result: `bronze`, `silver`, and `gold` schemas plus a managed volume `bronze.raw_landing` (path shaped like `/Volumes/<catalog>/bronze/raw_landing/`).
 
 ### 5. Download source files (use a sample for Day 1)
 
@@ -131,7 +131,7 @@ The script resolves the latest Companies House `BasicCompanyDataAsOneFile-*.zip`
 
 ### 6. Upload files to the Unity Catalog volume
 
-CLI example (adjust catalog name if you changed it):
+CLI example (adjust the catalog name if it changed):
 
 ```bash
 databricks fs cp --recursive data/raw/ /Volumes/uk_entity_mdm/bronze/raw_landing/
@@ -139,7 +139,7 @@ databricks fs cp --recursive data/raw/ /Volumes/uk_entity_mdm/bronze/raw_landing
 databricks fs cp --recursive data/sample/ /Volumes/uk_entity_mdm/bronze/raw_landing/sample/
 ```
 
-You can also upload through the workspace UI into the volume.
+Files can also be uploaded through the workspace UI into the volume.
 
 ## Licence
 

@@ -8,8 +8,8 @@ bundle:
 variables:
   catalog_name:
     description: >
-      Unity Catalog name. On Databricks Free Edition you may need to use the
-      existing workspace catalog instead of creating a new one. Keep this value
+      Unity Catalog name. On Databricks Free Edition, CREATE CATALOG may be
+      blocked; use the existing workspace catalog in that case. Keep this value
       aligned with sql/setup/00_unity_catalog.sql.
     default: uk_entity_mdm
   bronze_schema:
