@@ -1,0 +1,51 @@
+# Declarative Automation Bundle (Databricks Asset Bundle) skeleton.
+# Day 1: validate-only. No pipeline or job resources yet.
+# Docs: https://docs.databricks.com/dev-tools/bundles/index.html
+
+bundle:
+  name: uk-entity-golden-record
+
+variables:
+  catalog_name:
+    description: >
+      Unity Catalog name. On Databricks Free Edition you may need to use the
+      existing workspace catalog instead of creating a new one. Keep this value
+      aligned with sql/setup/00_unity_catalog.sql.
+    default: uk_entity_mdm
+  bronze_schema:
+    description: Schema for bronze (raw ingested) tables
+    default: bronze
+  silver_schema:
+    description: Schema for silver (cleaned, SCD2) tables
+    default: silver
+  gold_schema:
+    description: Schema for gold (golden record) tables and dbt models
+    default: gold
+  volume_name:
+    description: Managed volume used as the raw file landing zone
+    default: raw_landing
+
+targets:
+  # Default local / personal development target.
+  # mode: development prefixes deployed resource names and pauses schedules.
+  # See https://docs.databricks.com/dev-tools/bundles/deployment-modes.html
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog_name: uk_entity_mdm
+      bronze_schema: bronze
+      silver_schema: silver
+      gold_schema: gold
+      volume_name: raw_landing
+
+  # Placeholder production target for a later CI / promote phase.
+  # Set workspace.host (or a matching CLI profile) before deploying here.
+  prod:
+    mode: production
+    variables:
+      catalog_name: uk_entity_mdm
+      bronze_schema: bronze
+      silver_schema: silver
+      gold_schema: gold
+      volume_name: raw_landing
