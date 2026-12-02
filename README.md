@@ -4,7 +4,7 @@ Portfolio project for entity resolution / MDM on **Databricks Free Edition** (se
 
 Goal: match UK Companies House *Basic Company Data* to the GLEIF LEI golden copy (Level 1 now; Level 2 parent relationships later), and produce one golden record per entity with match evidence, data quality expectations, and lineage.
 
-Day 1 is setup only: no pipelines, matching logic, dbt models, or CI yet.
+Bronze Auto Loader ingestion is in place. Silver, matching, dbt, and CI come later.
 
 ## Problem statement
 
@@ -14,7 +14,7 @@ Entity resolution (match, merge, survive) plus open identifier data such as the 
 
 ## How the data works
 
-Companies House publishes a monthly full snapshot of UK company basics (no official deltas). GLEIF publishes an LEI Golden Copy three times daily, with full files and change-only deltas. Many UK LEI records carry the Companies House number in the registration-authority fields, which is the first, deterministic match path; name and address matching covers the rest. Day 1 only downloads the CH one-file zip and the GLEIF Level 1 full CSV. Planned next: full loads to bronze, GLEIF deltas into silver via `APPLY CHANGES` / SCD2, and monthly CH snapshot diffs. Plain-language detail, field lists, and a short glossary: [docs/data-sources.md](docs/data-sources.md).
+Companies House publishes a monthly full snapshot of UK company basics (no official deltas). GLEIF publishes an LEI Golden Copy three times daily, with full files and change-only deltas. Many UK LEI records carry the Companies House number in the registration-authority fields, which is the first, deterministic match path; name and address matching covers the rest. Day 1 downloads the CH one-file zip and the GLEIF Level 1 full CSV (plus optional samples). Bronze loads those CSVs with Auto Loader ([docs/bronze-ingestion.md](docs/bronze-ingestion.md)). Planned next: GLEIF deltas into silver via `APPLY CHANGES` / SCD2, and monthly CH snapshot diffs. Source notes and glossary: [docs/data-sources.md](docs/data-sources.md).
 
 ## Target architecture
 
@@ -56,7 +56,7 @@ Field-level matching notes live in [docs/data-sources.md](docs/data-sources.md).
 ## Roadmap
 
 - [x] **Day 1 setup** - gitignore, licence, README, data-sources doc, Asset Bundle skeleton, UC setup SQL, download script, placeholder folders
-- [ ] **Bronze ingestion** - Auto Loader / Lakeflow from the UC volume into bronze tables
+- [x] **Bronze ingestion** - Auto Loader / Lakeflow from the UC volume into bronze tables
 - [ ] **Silver + expectations + SCD2** - standardise entities, data quality expectations, `APPLY CHANGES` / SCD2 history
 - [ ] **Matching + survivorship + review queue** - blocking, match scores, survivor attributes, human review path
 - [ ] **dbt gold + Job + OPTIMIZE** - dbt-databricks gold models, scheduled Job, table maintenance
@@ -65,14 +65,17 @@ Field-level matching notes live in [docs/data-sources.md](docs/data-sources.md).
 ## Repository layout
 
 ```text
-databricks.yml                 # Asset Bundle skeleton (dev default, prod placeholder)
+databricks.yml                 # Asset Bundle (dev default, prod placeholder)
+resources/                     # Bundle resources (bronze pipeline)
 docs/data-sources.md           # Plain-language CH + GLEIF data notes
+docs/bronze-ingestion.md       # Bronze Auto Loader deploy / run notes
 sql/setup/00_unity_catalog.sql # Catalog / schemas / volume
 scripts/download_data.py       # CH + GLEIF download helper
-src/pipelines/                 # later: Lakeflow / ingestion
+scripts/extract_landing_zips.py# Unzip full landing files for Auto Loader
+src/pipelines/                 # Lakeflow bronze ingestion (+ utilities/)
 src/matching/                  # later: match + survivorship
 dbt/                           # later: dbt-databricks project
-tests/                         # later: tests
+tests/                         # unit tests for helpers
 data/                          # local downloads (gitignored)
 ```
 

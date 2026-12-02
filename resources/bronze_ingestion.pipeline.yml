@@ -1,0 +1,26 @@
+# Lakeflow declarative pipeline: bronze Auto Loader ingestion.
+# Docs: https://docs.databricks.com/aws/en/dev-tools/bundles/resources.html#pipelines
+# Pipeline properties: https://docs.databricks.com/aws/en/ldp/properties
+# Importing utilities: https://docs.databricks.com/aws/en/ldp/import-workspace-files
+#
+# root_path is added to sys.path. Helper modules live under utilities/ and are
+# imported by the transformation file; they are not listed as pipeline libraries.
+
+resources:
+  pipelines:
+    bronze_ingestion:
+      name: uk-entity-bronze-ingestion
+      catalog: ${var.catalog_name}
+      schema: ${var.bronze_schema}
+      serverless: true
+      root_path: ../src/pipelines
+      libraries:
+        - file:
+            path: ../src/pipelines/bronze_ingestion.py
+      configuration:
+        # Default: Day 1 sample CSVs (cheap first run).
+        # For full files, extract zips then switch paths (docs/bronze-ingestion.md).
+        bronze.companies_house_path: ${var.companies_house_path}
+        bronze.companies_house_glob: ${var.companies_house_glob}
+        bronze.gleif_lei_path: ${var.gleif_lei_path}
+        bronze.gleif_lei_glob: ${var.gleif_lei_glob}

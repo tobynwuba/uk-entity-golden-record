@@ -1,9 +1,11 @@
-# Declarative Automation Bundle (Databricks Asset Bundle) skeleton.
-# Day 1: validate-only. No pipeline or job resources yet.
+# Declarative Automation Bundle (Databricks Asset Bundle).
 # Docs: https://docs.databricks.com/dev-tools/bundles/index.html
 
 bundle:
   name: uk-entity-golden-record
+
+include:
+  - resources/*.yml
 
 variables:
   catalog_name:
@@ -24,6 +26,18 @@ variables:
   volume_name:
     description: Managed volume used as the raw file landing zone
     default: raw_landing
+  companies_house_path:
+    description: Directory of Companies House CSV files for Auto Loader
+    default: /Volumes/uk_entity_mdm/bronze/raw_landing/sample
+  companies_house_glob:
+    description: Filename glob for Companies House CSV files
+    default: companies_house_basic_sample_*.csv
+  gleif_lei_path:
+    description: Directory of GLEIF Level 1 CSV files for Auto Loader
+    default: /Volumes/uk_entity_mdm/bronze/raw_landing/sample
+  gleif_lei_glob:
+    description: Filename glob for GLEIF Level 1 CSV files
+    default: gleif_lei2_sample_*.csv
 
 targets:
   # Default local / personal development target.
@@ -38,6 +52,10 @@ targets:
       silver_schema: silver
       gold_schema: gold
       volume_name: raw_landing
+      companies_house_path: /Volumes/uk_entity_mdm/bronze/raw_landing/sample
+      companies_house_glob: companies_house_basic_sample_*.csv
+      gleif_lei_path: /Volumes/uk_entity_mdm/bronze/raw_landing/sample
+      gleif_lei_glob: gleif_lei2_sample_*.csv
 
   # Placeholder production target for a later CI / promote phase.
   # Set workspace.host (or a matching CLI profile) before deploying here.
@@ -49,3 +67,8 @@ targets:
       silver_schema: silver
       gold_schema: gold
       volume_name: raw_landing
+      # Full-file defaults after running scripts/extract_landing_zips.py
+      companies_house_path: /Volumes/uk_entity_mdm/bronze/raw_landing/extracted/companies_house
+      companies_house_glob: "*.csv"
+      gleif_lei_path: /Volumes/uk_entity_mdm/bronze/raw_landing/extracted/gleif_lei
+      gleif_lei_glob: "*.csv"
