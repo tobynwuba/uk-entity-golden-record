@@ -72,7 +72,7 @@ docs/bronze-ingestion.md       # Bronze Auto Loader deploy / run notes
 sql/setup/00_unity_catalog.sql # Catalog / schemas / volume
 scripts/download_data.py       # CH + GLEIF download helper
 scripts/extract_landing_zips.py# Unzip full landing files for Auto Loader
-src/pipelines/                 # Lakeflow bronze ingestion
+src/pipelines/                 # Lakeflow bronze ingestion (+ utilities/)
 src/matching/                  # later: match + survivorship
 dbt/                           # later: dbt-databricks project
 tests/                         # unit tests for helpers

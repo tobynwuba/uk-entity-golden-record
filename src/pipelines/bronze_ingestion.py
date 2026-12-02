@@ -11,7 +11,9 @@ Configuration keys (set in resources/bronze_ingestion.pipeline.yml):
   bronze.gleif_lei_glob         filename glob (pathGlobFilter)
 
 Default paths point at the Day 1 sample folder so a first run stays small.
-See docs/bronze-ingestion.md.
+Helpers live under utilities/ (not listed as pipeline libraries). The pipeline
+root_path is on sys.path so `from utilities...` works; see
+https://docs.databricks.com/aws/en/ldp/import-workspace-files
 """
 
 from __future__ import annotations
@@ -20,7 +22,11 @@ from pyspark import pipelines as dp
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
-from bronze_helpers import sanitize_column_name, snapshot_date_string_from_path
+from utilities.bronze_helpers import (
+    quote_spark_column_name,
+    sanitize_column_name,
+    snapshot_date_string_from_path,
+)
 
 _META_COLS = {"_source_file", "_ingested_at", "_snapshot_date"}
 
@@ -44,8 +50,17 @@ def _read_csv_stream(path: str, path_glob: str) -> DataFrame:
     return reader.load(path)
 
 
+def _col(name: str):
+    """Reference a DataFrame column, quoting names that contain dots or spaces."""
+    return F.col(quote_spark_column_name(name))
+
+
 def _with_file_metadata(df: DataFrame) -> DataFrame:
-    """Attach source path and ingest time before column rename (keeps _metadata)."""
+    """Attach source path and ingest time before column rename (keeps _metadata).
+
+    `_metadata.file_path` is intentional struct-field access, so it is not
+    wrapped in quote_spark_column_name.
+    """
     return df.withColumn("_source_file", F.col("_metadata.file_path")).withColumn(
         "_ingested_at", F.current_timestamp()
     )
@@ -57,19 +72,19 @@ def _with_sanitized_columns(df: DataFrame) -> DataFrame:
     projections = []
     for original in df.columns:
         if original in _META_COLS:
-            projections.append(F.col(original))
+            projections.append(_col(original))
             continue
         base = sanitize_column_name(original)
         count = seen.get(base, 0) + 1
         seen[base] = count
         renamed = base if count == 1 else f"{base}_{count}"
-        projections.append(F.col(original).alias(renamed))
+        projections.append(_col(original).alias(renamed))
     return df.select(*projections)
 
 
 def _with_snapshot_date(df: DataFrame) -> DataFrame:
     parse_udf = F.udf(snapshot_date_string_from_path, "string")
-    return df.withColumn("_snapshot_date", parse_udf(F.col("_source_file")))
+    return df.withColumn("_snapshot_date", parse_udf(_col("_source_file")))
 
 
 def _bronze_frame(path: str, path_glob: str) -> DataFrame:

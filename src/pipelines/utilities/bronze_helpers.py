@@ -49,6 +49,17 @@ def sanitize_column_names(names: list[str]) -> list[str]:
     return out
 
 
+def quote_spark_column_name(name: str) -> str:
+    """Build a backtick-quoted Spark column reference for F.col(...).
+
+    Headers with dots (RegAddress.PostCode, Entity.LegalName) must be quoted,
+    otherwise Spark treats the dot as struct field access and fails analysis.
+    Any backtick inside the name is escaped by doubling it.
+    """
+    escaped = (name or "").replace("`", "``")
+    return f"`{escaped}`"
+
+
 def parse_snapshot_date_from_path(path: str) -> Optional[date]:
     """Parse a snapshot date from a Companies House or GLEIF landing file name.
 

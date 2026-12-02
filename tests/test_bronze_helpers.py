@@ -11,8 +11,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src" / "pipelines"))
 
-from bronze_helpers import (  # noqa: E402
+from utilities.bronze_helpers import (  # noqa: E402
     parse_snapshot_date_from_path,
+    quote_spark_column_name,
     sanitize_column_name,
     sanitize_column_names,
     snapshot_date_string_from_path,
@@ -38,6 +39,21 @@ def test_sanitize_column_name(raw: str, expected: str) -> None:
 
 def test_sanitize_column_names_dedupes() -> None:
     assert sanitize_column_names(["A.B", "A B", "A.B"]) == ["A_B", "A_B_2", "A_B_3"]
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("CompanyNumber", "`CompanyNumber`"),
+        ("RegAddress.PostCode", "`RegAddress.PostCode`"),
+        ("Entity.LegalName", "`Entity.LegalName`"),
+        (" PreviousName_1.CompanyName", "` PreviousName_1.CompanyName`"),
+        ("name`with`ticks", "`name``with``ticks`"),
+        ("", "``"),
+    ],
+)
+def test_quote_spark_column_name(raw: str, expected: str) -> None:
+    assert quote_spark_column_name(raw) == expected
 
 
 @pytest.mark.parametrize(

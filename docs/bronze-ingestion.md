@@ -34,13 +34,15 @@ Then set the path variables to those folders (see below) and redeploy.
 
 ## Column names and metadata
 
-Companies House CSV headers often contain dots (`RegAddress.PostCode`) and sometimes a leading space after a comma. Before write, each header is:
+Companies House CSV headers often contain dots (`RegAddress.PostCode`) and sometimes a leading space after a comma. GLEIF headers also use dots (`Entity.LegalName`). When selecting those columns, Spark must see a backtick-quoted name such as `` `RegAddress.PostCode` ``; otherwise it treats the dot as struct access and fails. After that select, each header is:
 
 1. trimmed
 2. given `_` instead of `.` or spaces
 3. de-duplicated if two headers collapse to the same name
 
 Examples: `CompanyNumber` stays `CompanyNumber`; `RegAddress.PostCode` becomes `RegAddress_PostCode`.
+
+Shared helpers live in `src/pipelines/utilities/` and are imported as `from utilities.bronze_helpers import ...`. The pipeline sets `root_path` to `src/pipelines` so that package is on `sys.path`. Utility modules are not listed under `libraries` (only the transformation file is).
 
 Extra columns on every bronze row:
 
@@ -108,3 +110,12 @@ databricks bundle run bronze_ingestion -t dev --full-refresh
 ```bash
 python -m pytest tests/test_bronze_helpers.py
 ```
+
+## Troubleshooting a first run
+
+If the pipeline update fails before tables fill:
+
+1. **Column name / AnalysisException mentioning a dotted field** (for example `RegAddress.PostCode` or `Entity.LegalName`): Spark tried to treat a CSV header as a struct path. Confirm `quote_spark_column_name` is used for raw source columns in `bronze_ingestion.py`, redeploy, and run again.
+2. **ImportError for `utilities` or `bronze_helpers`**: the helper package was not found on `sys.path`. Confirm `resources/bronze_ingestion.pipeline.yml` sets `root_path: ../src/pipelines`, that `utilities/bronze_helpers.py` was deployed with the bundle, and that only `bronze_ingestion.py` is listed under `libraries`. Redeploy after fixing.
+3. **No rows / empty tables**: confirm the sample files exist under `/Volumes/uk_entity_mdm/bronze/raw_landing/sample/` with the expected names (`companies_house_basic_sample_*.csv`, `gleif_lei2_sample_*.csv`), and that the path/glob configuration matches those names.
+4. **Zip-related errors**: Auto Loader does not read `.zip`. Use the sample CSVs, or run `scripts/extract_landing_zips.py` and point the path variables at `extracted/...`.
