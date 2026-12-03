@@ -1,5 +1,9 @@
-Unit tests for pure helpers (no Databricks runtime required).
+Unit tests for pure helpers and local Spark bronze transforms.
 
 ```bash
-python -m pytest tests/test_bronze_helpers.py
+pip install -r requirements-dev.txt
+ruff check .
+pytest -q
 ```
+
+`pythonpath` in `pyproject.toml` points at `src/pipelines` so tests can `import utilities...` without sys.path hacks. Spark tests need Java 17.

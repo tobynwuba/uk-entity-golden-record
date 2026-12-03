@@ -2,16 +2,11 @@
 
 from __future__ import annotations
 
-import sys
 from datetime import date
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src" / "pipelines"))
-
-from utilities.bronze_helpers import (  # noqa: E402
+from utilities.bronze_helpers import (
     parse_snapshot_date_from_path,
     quote_spark_column_name,
     sanitize_column_name,

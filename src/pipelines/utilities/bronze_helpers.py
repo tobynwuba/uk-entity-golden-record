@@ -13,7 +13,6 @@ from __future__ import annotations
 import re
 from datetime import date
 from pathlib import Path
-from typing import Optional
 
 _DOT_OR_SPACE = re.compile(r"[.\s]+")
 _MULTI_UNDERSCORE = re.compile(r"_+")
@@ -60,7 +59,7 @@ def quote_spark_column_name(name: str) -> str:
     return f"`{escaped}`"
 
 
-def parse_snapshot_date_from_path(path: str) -> Optional[date]:
+def parse_snapshot_date_from_path(path: str) -> date | None:
     """Parse a snapshot date from a Companies House or GLEIF landing file name.
 
     Returns None when the file name does not carry a date (for example the
@@ -80,7 +79,7 @@ def parse_snapshot_date_from_path(path: str) -> Optional[date]:
     return None
 
 
-def snapshot_date_string_from_path(path: str) -> Optional[str]:
+def snapshot_date_string_from_path(path: str) -> str | None:
     """ISO date string (YYYY-MM-DD) or None."""
     value = parse_snapshot_date_from_path(path)
     return value.isoformat() if value else None

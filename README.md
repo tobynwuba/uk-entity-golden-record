@@ -4,7 +4,7 @@ Portfolio project for entity resolution / MDM on **Databricks Free Edition** (se
 
 Goal: match UK Companies House *Basic Company Data* to the GLEIF LEI golden copy (Level 1 now; Level 2 parent relationships later), and produce one golden record per entity with match evidence, data quality expectations, and lineage.
 
-Bronze Auto Loader ingestion is in place. Silver, matching, dbt, and CI come later.
+Bronze Auto Loader ingestion is in place, with GitHub Actions lint and unit tests. Silver, matching, and dbt come later.
 
 ## Problem statement
 
@@ -60,22 +60,26 @@ Field-level matching notes live in [docs/data-sources.md](docs/data-sources.md).
 - [ ] **Silver + expectations + SCD2** - standardise entities, data quality expectations, `APPLY CHANGES` / SCD2 history
 - [ ] **Matching + survivorship + review queue** - blocking, match scores, survivor attributes, human review path
 - [ ] **dbt gold + Job + OPTIMIZE** - dbt-databricks gold models, scheduled Job, table maintenance
-- [ ] **CI + docs** - GitHub Actions, bundle deploy checks, operator docs
+- [x] **CI + docs** - GitHub Actions lint/tests (bundle validate in CI comes later with a Databricks token)
 
 ## Repository layout
 
 ```text
 databricks.yml                 # Asset Bundle (dev default, prod placeholder)
 resources/                     # Bundle resources (bronze pipeline)
+.github/workflows/ci.yml       # GitHub Actions lint + pytest
+requirements-dev.txt           # Local/CI pins (pytest, ruff, pyspark)
+pyproject.toml                 # Ruff + pytest config
 docs/data-sources.md           # Plain-language CH + GLEIF data notes
 docs/bronze-ingestion.md       # Bronze Auto Loader deploy / run notes
+docs/ci.md                     # What CI checks and how to run them locally
 sql/setup/00_unity_catalog.sql # Catalog / schemas / volume
 scripts/download_data.py       # CH + GLEIF download helper
 scripts/extract_landing_zips.py# Unzip full landing files for Auto Loader
 src/pipelines/                 # Lakeflow bronze ingestion (+ utilities/)
 src/matching/                  # later: match + survivorship
 dbt/                           # later: dbt-databricks project
-tests/                         # unit tests for helpers
+tests/                         # unit tests (helpers + local Spark transforms)
 data/                          # local downloads (gitignored)
 ```
 

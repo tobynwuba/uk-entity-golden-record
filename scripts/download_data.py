@@ -26,9 +26,9 @@ import json
 import re
 import sys
 import zipfile
+from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
-from typing import Iterable, Optional
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -216,7 +216,7 @@ def write_sample_from_zip(zip_path: Path, sample_path: Path, n: int) -> Path:
     return sample_path
 
 
-def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Download Companies House Basic Company Data and GLEIF LEI golden copy "
@@ -265,7 +265,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.sample is not None and args.sample < 1:
         print("--sample N must be >= 1", file=sys.stderr)
@@ -275,8 +275,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     sample_dir: Path = args.sample_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    ch_path: Optional[Path] = None
-    gleif_path: Optional[Path] = None
+    ch_path: Path | None = None
+    gleif_path: Path | None = None
 
     if not args.skip_ch:
         ch_url = args.ch_url or resolve_companies_house_zip_url()
