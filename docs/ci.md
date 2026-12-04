@@ -28,15 +28,33 @@ Why 3.5.x: it matches the Spark 3.5 line used by Databricks Runtime 15.4 / 16.4 
 
 ## Run the same checks locally
 
+Use **Python 3.11+**. Databricks serverless and this repo's CI both use 3.11, and some helpers use `zip(..., strict=True)`, which needs 3.10+.
+
 ```bash
-python -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python --version            # should show 3.11.x
 pip install -r requirements-dev.txt
 
 # Needs a JDK 17 on your PATH for the Spark tests
 ruff check .
-pytest -q
+python -m pytest -q
 ```
+
+### If local pytest fails with a Python mismatch
+
+If you see `PYTHON_VERSION_MISMATCH`, or an error like `zip() takes no keyword arguments`, the virtualenv is running an older Python (for example 3.9) while the code expects 3.11. Delete `.venv` and recreate it with 3.11:
+
+```bash
+rm -rf .venv
+python3.11 -m venv .venv
+source .venv/bin/activate
+python --version
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+`tests/conftest.py` sets `PYSPARK_PYTHON` to the same interpreter that is running pytest, so Spark workers stay in sync with the driver once the venv itself is 3.11.
 
 ## Workflow file
 

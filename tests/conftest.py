@@ -9,6 +9,10 @@ from pathlib import Path
 import pytest
 from pyspark.sql import SparkSession
 
+# Point Spark's Python workers at this same interpreter. That way local pytest
+# still works if the virtualenv is not activated or another python3 is first on PATH.
+os.environ["PYSPARK_PYTHON"] = sys.executable
+
 # Ensure Spark workers can import `utilities` when UDFs run (PYTHONPATH, not only
 # pytest's pythonpath for the driver process).
 _PIPELINES_ROOT = str(Path(__file__).resolve().parents[1] / "src" / "pipelines")
