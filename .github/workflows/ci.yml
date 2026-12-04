@@ -1,0 +1,47 @@
+# Continuous integration for this portfolio repo.
+# Runs the same checks I can run locally (see docs/ci.md).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+
+    steps:
+      # Pull the commit that triggered this workflow onto the runner.
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # Install Python 3.11 and cache pip downloads between runs.
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      # PySpark needs a JVM; Java 17 matches what we use for local Spark tests.
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Install pytest, ruff, and pyspark from the pinned requirements file.
+      - name: Install development dependencies
+        run: pip install -r requirements-dev.txt
+
+      # Static checks: unused imports, syntax issues, and basic style problems.
+      - name: Run Ruff
+        run: ruff check .
+
+      # Unit tests for helpers and local Spark DataFrame transforms.
+      - name: Run pytest
+        run: pytest -q
