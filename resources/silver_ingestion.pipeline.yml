@@ -1,0 +1,22 @@
+# Lakeflow declarative pipeline: silver Companies House clean layer.
+# Docs: https://docs.databricks.com/aws/en/dev-tools/bundles/resources.html#pipelines
+# Importing utilities: https://docs.databricks.com/aws/en/ldp/import-workspace-files
+#
+# root_path is added to sys.path. Helper modules live under utilities/ and are
+# imported by the transformation file; they are not listed as pipeline libraries.
+#
+# Deploy/run after bronze_ingestion so uk_entity_mdm.bronze.companies_house exists.
+
+resources:
+  pipelines:
+    silver_ingestion:
+      name: uk-entity-silver-ingestion
+      catalog: ${var.catalog_name}
+      schema: ${var.silver_schema}
+      serverless: true
+      root_path: ../src/pipelines
+      libraries:
+        - file:
+            path: ../src/pipelines/silver_ingestion.py
+      configuration:
+        silver.companies_house_source: ${var.catalog_name}.${var.bronze_schema}.companies_house
