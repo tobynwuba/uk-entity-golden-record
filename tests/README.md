@@ -1,4 +1,4 @@
-Unit tests for pure helpers and local Spark bronze transforms.
+Unit tests for pure helpers and local Spark bronze/silver transforms.
 
 ```bash
 pip install -r requirements-dev.txt
